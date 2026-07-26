@@ -12,7 +12,7 @@ Commands Practiced:
    git --version
 
 2. Configure Username
-   git config --global user.name "Vedant Sharma"
+   git config --global user.name "Divyansh Singhal"
 
 3. Configure Email
    git config --global user.email "your-email@example.com"
@@ -39,4 +39,4 @@ Repository:
 JAVA_FSE
 
 Author:
-Vedant Sharma
+Divyansh Singhal
