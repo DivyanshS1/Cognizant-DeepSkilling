@@ -1,0 +1,6 @@
+<a routerLink="/courses">Back to courses</a>
+<section *ngIf="course; else missingCourse">
+  <h2>{{ course.name }}</h2><p>{{ course.code }} · {{ course.credits }} credits</p>
+  <p>Current status: {{ course.gradeStatus }}</p><p *ngIf="source">Opened from: {{ source }}</p>
+</section>
+<ng-template #missingCourse><p>Course not found.</p></ng-template>

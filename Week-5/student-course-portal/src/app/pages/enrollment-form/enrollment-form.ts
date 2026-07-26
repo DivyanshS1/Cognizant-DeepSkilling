@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -10,6 +10,7 @@ import { CommonModule } from '@angular/common';
   styleUrl: './enrollment-form.css'
 })
 export class EnrollmentForm {
+  @ViewChild('enrollForm') enrollForm?: NgForm;
 
   studentName = '';
   studentEmail = '';
@@ -19,7 +20,7 @@ export class EnrollmentForm {
 
   submitted = false;
 
-  onSubmit(form: NgForm) {
+  onSubmit(form: NgForm): void {
 
     console.log(form.value);
 
@@ -27,6 +28,10 @@ export class EnrollmentForm {
 
     this.submitted = true;
 
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.enrollForm?.dirty === true && !this.submitted;
   }
 
 }

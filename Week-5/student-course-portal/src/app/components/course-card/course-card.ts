@@ -1,71 +1,31 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  OnChanges,
-  SimpleChanges
-} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, Input, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { Course } from '../../models/course.model';
 import { CreditLabelPipe } from '../../pipes/credit-label-pipe';
+import { EnrollmentService } from '../../services/enrollment.service';
 
 @Component({
-  selector: 'app-course-card',
-  standalone: true,
-  imports: [CommonModule, CreditLabelPipe],
-  templateUrl: './course-card.html',
-  styleUrl: './course-card.css'
+  selector: 'app-course-card', standalone: true, imports: [CommonModule, CreditLabelPipe],
+  templateUrl: './course-card.html', styleUrl: './course-card.css'
 })
-export class CourseCard implements OnChanges {
-
-  @Input()
-  course: any;
-
-  @Input()
-  enrolled = false;
-
-  @Output()
-  enrollRequested = new EventEmitter<number>();
-
+export class CourseCard {
+  private readonly enrollmentService = inject(EnrollmentService);
+  private readonly router = inject(Router);
+  @Input({ required: true }) course!: Course;
   isExpanded = false;
 
-  // A getter keeps conditional presentation logic out of the template.
   get cardClasses(): Record<string, boolean> {
-    return {
-      'card--enrolled': this.enrolled,
-      'card--full': this.course?.credits >= 4,
-      expanded: this.isExpanded
-    };
+    return { 'card--enrolled': this.isEnrolled, 'card--full': this.course.credits >= 4, expanded: this.isExpanded };
   }
-
   get borderColour(): string {
-    switch (this.course?.gradeStatus) {
-      case 'passed': return 'green';
-      case 'failed': return 'red';
-      default: return 'grey';
-    }
+    switch (this.course.gradeStatus) { case 'passed': return 'green'; case 'failed': return 'red'; default: return 'grey'; }
   }
-
-  toggleDetails(): void {
-    this.isExpanded = !this.isExpanded;
+  get isEnrolled(): boolean { return this.enrollmentService.isEnrolled(this.course.id); }
+  toggleDetails(): void { this.isExpanded = !this.isExpanded; }
+  toggleEnrollment(): void {
+    if (this.isEnrolled) this.enrollmentService.unenroll(this.course.id);
+    else this.enrollmentService.enroll(this.course.id);
   }
-
-  enroll(): void {
-    this.enrollRequested.emit(this.course.id);
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-
-    console.log(
-      'Previous:',
-      changes['course']?.previousValue
-    );
-
-    console.log(
-      'Current:',
-      changes['course']?.currentValue
-    );
-
-  }
-
+  openDetails(): void { this.router.navigate(['/courses', this.course.id], { queryParams: { source: 'course-list' } }); }
 }

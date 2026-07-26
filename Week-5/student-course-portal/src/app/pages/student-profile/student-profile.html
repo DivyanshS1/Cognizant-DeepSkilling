@@ -1,1 +1,3 @@
-<p>student-profile works!</p>
+<h2>Student Profile</h2><h3>Enrolled Courses</h3>
+<ul *ngIf="enrolledCourses.length; else noEnrollments"><li *ngFor="let course of enrolledCourses">{{ course.name }} ({{ course.code }})</li></ul>
+<ng-template #noEnrollments><p>No courses enrolled yet.</p></ng-template>

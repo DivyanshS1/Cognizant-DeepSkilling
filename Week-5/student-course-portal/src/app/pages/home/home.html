@@ -16,6 +16,8 @@
   [(ngModel)]="searchTerm">
 
 <p>Searching for: {{ searchTerm }}</p>
+<p>Courses available: {{ coursesAvailable }}</p>
+<app-course-summary-widget></app-course-summary-widget>
 
 <!--
 [property] = One-way binding (Component → DOM)

@@ -1,0 +1,4 @@
+<!-- A component-level provider creates a child injector, so this component has its own NotificationService instance. -->
+<aside *ngIf="notificationService.getMessages().length" aria-live="polite">
+  <p *ngFor="let message of notificationService.getMessages()">{{ message }}</p>
+</aside>
