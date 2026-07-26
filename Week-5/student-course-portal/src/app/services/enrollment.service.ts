@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { Course } from '../models/course.model';
@@ -17,13 +17,13 @@ export class EnrollmentService {
 
   enroll(courseId: number): Observable<Enrollment> {
     const enrollment: Omit<Enrollment, 'id'> = { studentId: this.currentStudentId, courseId, enrolledOn: new Date().toISOString().slice(0, 10) };
-    return this.http.post<Enrollment>(`${this.apiUrl}/enrollments`, enrollment).pipe(catchError((error) => this.errorHandler.handle(error, 'enrollment')));
+    return this.http.post<Enrollment>(`${this.apiUrl}/enrollments`, enrollment).pipe(catchError((error: HttpErrorResponse) => this.errorHandler.handle(error, 'enrollment')));
   }
 
   unenroll(courseId: number): Observable<void> {
     return this.getEnrollmentsForCourse(courseId).pipe(
       switchMap((enrollments) => enrollments.length ? this.http.delete<void>(`${this.apiUrl}/enrollments/${enrollments[0].id}`) : of(void 0)),
-      catchError((error) => this.errorHandler.handle(error, 'enrollment'))
+      catchError((error: HttpErrorResponse) => this.errorHandler.handle(error, 'enrollment'))
     );
   }
 
@@ -42,7 +42,7 @@ export class EnrollmentService {
     return this.http.get<Enrollment[]>(`${this.apiUrl}/enrollments`, { params: new HttpParams().set('courseId', courseId) }).pipe(
       switchMap((enrollments) => enrollments.length ? forkJoin(enrollments.map((enrollment) => this.http.get<Student>(`${this.apiUrl}/students/${enrollment.studentId}`))) : of([])),
       tap((students) => console.log('Enrolled students API response:', students)),
-      catchError((error) => this.errorHandler.handle(error, 'enrolled students'))
+      catchError((error: HttpErrorResponse) => this.errorHandler.handle(error, 'enrolled students'))
     );
   }
 
