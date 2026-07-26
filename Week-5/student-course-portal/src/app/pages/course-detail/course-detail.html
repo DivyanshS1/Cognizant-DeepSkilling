@@ -1,6 +1,8 @@
 <a routerLink="/courses">Back to courses</a>
-<section *ngIf="course; else missingCourse">
+<section *ngIf="course$ | async as course; else missingCourse">
   <h2>{{ course.name }}</h2><p>{{ course.code }} · {{ course.credits }} credits</p>
   <p>Current status: {{ course.gradeStatus }}</p><p *ngIf="source">Opened from: {{ source }}</p>
+  <h3>Enrolled Students</h3>
+  <ul *ngIf="enrolledStudents$ | async as students"><li *ngFor="let student of students">{{ student.name }} ({{ student.email }})</li></ul>
 </section>
 <ng-template #missingCourse><p>Course not found.</p></ng-template>

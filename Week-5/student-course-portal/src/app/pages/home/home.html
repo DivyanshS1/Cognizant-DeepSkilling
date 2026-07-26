@@ -16,7 +16,7 @@
   [(ngModel)]="searchTerm">
 
 <p>Searching for: {{ searchTerm }}</p>
-<p>Courses available: {{ coursesAvailable }}</p>
+<p>Courses available: {{ coursesAvailable$ | async }}</p>
 <app-course-summary-widget></app-course-summary-widget>
 
 <!--

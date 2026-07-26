@@ -1,18 +1,47 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, map, retry, tap } from 'rxjs';
 import { Course } from '../models/course.model';
+import { ApiErrorHandlerService } from './api-error-handler.service';
 
 @Injectable({ providedIn: 'root' })
 export class CourseService {
-  private readonly courses: Course[] = [
-    { id: 101, name: 'Angular', code: 'ANG201', credits: 4, gradeStatus: 'passed' },
-    { id: 102, name: 'Java', code: 'JAVA301', credits: 3, gradeStatus: 'failed' },
-    { id: 103, name: 'React', code: 'RE401', credits: 4, gradeStatus: 'pending' }
-  ];
+  private readonly http = inject(HttpClient);
+  private readonly errorHandler = inject(ApiErrorHandlerService);
+  private readonly apiUrl = 'http://localhost:3000/courses';
 
-  getCourses(): readonly Course[] { return this.courses; }
-  getCourseById(id: number): Course | undefined { return this.courses.find((course) => course.id === id); }
+  getCourses(): Observable<Course[]> {
+    return this.http.get<Course[]>(this.apiUrl).pipe(
+      retry(2),
+      // map keeps malformed records from reaching components.
+      map((courses) => courses.filter((course) => this.isValidCourse(course))),
+      // tap observes the response for diagnostics without changing the stream.
+      tap((courses) => console.log('Courses API response:', courses)),
+      catchError((error) => this.errorHandler.handle(error, 'courses'))
+    );
+  }
 
-  addCourse(course: Course): void {
-    if (!this.getCourseById(course.id)) this.courses.push(course);
+  getCourseById(id: number): Observable<Course> {
+    return this.http.get<Course>(`${this.apiUrl}/${id}`).pipe(
+      retry(2),
+      tap((course) => console.log('Course API response:', course)),
+      catchError((error) => this.errorHandler.handle(error, 'the course'))
+    );
+  }
+
+  createCourse(course: Course): Observable<Course> {
+    return this.http.post<Course>(this.apiUrl, course).pipe(catchError((error) => this.errorHandler.handle(error, 'the course')));
+  }
+
+  updateCourse(course: Course): Observable<Course> {
+    return this.http.put<Course>(`${this.apiUrl}/${course.id}`, course).pipe(catchError((error) => this.errorHandler.handle(error, 'the course')));
+  }
+
+  deleteCourse(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(catchError((error) => this.errorHandler.handle(error, 'the course')));
+  }
+
+  private isValidCourse(course: Course): boolean {
+    return Number.isInteger(course.id) && course.name.trim().length > 0 && course.code.trim().length > 0 && course.credits > 0;
   }
 }

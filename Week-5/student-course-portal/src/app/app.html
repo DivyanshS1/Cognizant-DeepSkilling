@@ -1,4 +1,5 @@
 <app-header></app-header>
-<app-notification></app-notification>
+<app-notification [messages]="notificationMessages$ | async"></app-notification>
+<app-loading-spinner></app-loading-spinner>
 
 <router-outlet></router-outlet>

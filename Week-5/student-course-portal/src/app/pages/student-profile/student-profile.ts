@@ -1,10 +1,13 @@
-import { CommonModule } from '@angular/common';
+import { AsyncPipe, CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { Observable, catchError, of, shareReplay } from 'rxjs';
 import { Course } from '../../models/course.model';
 import { EnrollmentService } from '../../services/enrollment.service';
 
-@Component({ selector: 'app-student-profile', imports: [CommonModule], templateUrl: './student-profile.html', styleUrl: './student-profile.css' })
+@Component({ selector: 'app-student-profile', imports: [CommonModule, AsyncPipe], templateUrl: './student-profile.html', styleUrl: './student-profile.css' })
 export class StudentProfile {
-  constructor(private readonly enrollmentService: EnrollmentService) {}
-  get enrolledCourses(): Course[] { return this.enrollmentService.getEnrolledCourses(); }
+  readonly enrolledCourses$: Observable<Course[]>;
+  constructor(enrollmentService: EnrollmentService) {
+    this.enrolledCourses$ = enrollmentService.getEnrolledCourses().pipe(catchError(() => of([])), shareReplay({ bufferSize: 1, refCount: true }));
+  }
 }
