@@ -1,5 +1,5 @@
-<div *ngIf="isLoading"><p>Loading courses...</p></div>
-<p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+<div *ngIf="isLoading$ | async"><p>Loading courses...</p></div>
+<p *ngIf="errorMessage$ | async as errorMessage" role="alert">{{ errorMessage }}</p>
 <ng-container *ngIf="courses$ | async as courses">
   <div *ngIf="courses.length > 0; else noCourses" class="course-grid">
     <app-course-card *ngFor="let course of courses; trackBy: trackByCourseId" appHighlight="lightyellow" [course]="course"></app-course-card>

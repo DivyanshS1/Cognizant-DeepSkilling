@@ -1,13 +1,13 @@
 import { AsyncPipe, CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { Observable, catchError, of, shareReplay } from 'rxjs';
-import { Course } from '../../models/course.model';
-import { EnrollmentService } from '../../services/enrollment.service';
+import { Component, OnInit, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { loadCourses } from '../../store/course/course.actions';
+import { selectEnrolledCourses } from '../../store/enrollment/enrollment.selectors';
 
 @Component({ selector: 'app-student-profile', imports: [CommonModule, AsyncPipe], templateUrl: './student-profile.html', styleUrl: './student-profile.css' })
-export class StudentProfile {
-  readonly enrolledCourses$: Observable<Course[]>;
-  constructor(enrollmentService: EnrollmentService) {
-    this.enrolledCourses$ = enrollmentService.getEnrolledCourses().pipe(catchError(() => of([])), shareReplay({ bufferSize: 1, refCount: true }));
-  }
+export class StudentProfile implements OnInit {
+  private readonly store = inject(Store);
+  readonly enrolledCourses$ = this.store.select(selectEnrolledCourses);
+
+  ngOnInit(): void { this.store.dispatch(loadCourses()); }
 }

@@ -1,4 +1,4 @@
-<article class="course-card" [ngClass]="cardClasses" [ngStyle]="{ 'border-left-color': borderColour }">
+<article class="course-card" [class.card--enrolled]="isEnrolled$ | async" [class.card--full]="course.credits >= 4" [class.expanded]="isExpanded" [ngStyle]="{ 'border-left-color': borderColour }">
   <h2>{{ course.name }}</h2>
   <p>{{ course.code }} · {{ course.credits | creditLabel }}</p>
   <div [ngSwitch]="course.gradeStatus">
@@ -8,6 +8,7 @@
   </div>
   <div *ngIf="isExpanded" class="course-details"><p>Course ID: {{ course.id }}</p><p>Current status: {{ course.gradeStatus }}</p></div>
   <button type="button" (click)="toggleDetails()">{{ isExpanded ? 'Hide Details' : 'Show Details' }}</button>
-  <button type="button" (click)="toggleEnrollment()">{{ isEnrolled ? 'Unenroll' : 'Enroll' }}</button>
+  <button *ngIf="isEnrolled$ | async; else enrollButton" type="button" (click)="unenroll()">Unenroll</button>
+  <ng-template #enrollButton><button type="button" (click)="enroll()">Enroll</button></ng-template>
   <button type="button" (click)="openDetails()">View Details</button>
 </article>
